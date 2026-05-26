@@ -1,0 +1,7 @@
+pandas
+datasets
+fastapi
+uvicorn
+groq
+python-dotenv
+

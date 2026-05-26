@@ -1,0 +1,23 @@
+.bar {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.item { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.searchItem { flex: 1; }
+.label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.input {
+  padding: 8px 12px !important;
+  font-size: 0.85rem !important;
+}

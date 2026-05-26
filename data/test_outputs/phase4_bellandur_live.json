@@ -1,0 +1,51 @@
+{
+  "used_fallback": false,
+  "summary": "Based on your preferences, here are the top 5 restaurant recommendations in Bellandur.",
+  "recommendations": [
+    {
+      "rank": 1,
+      "restaurant_id": "rst_49aa6b4583ac",
+      "restaurant_name": "Tipsy Bull - The Bar Exchange",
+      "rating": 4.45,
+      "cost_for_two": 1400.0,
+      "explanation": "High rating (4.45) and suitable budget (₹1400 for two).",
+      "match_score": 0.9178
+    },
+    {
+      "rank": 2,
+      "restaurant_id": "rst_4112c7d91224",
+      "restaurant_name": "Maia - Eat | Bake | Mom",
+      "rating": 4.35,
+      "cost_for_two": 1200.0,
+      "explanation": "High rating (4.35) and affordable budget (₹1200 for two).",
+      "match_score": 0.8258
+    },
+    {
+      "rank": 3,
+      "restaurant_id": "rst_8660faf0e35a",
+      "restaurant_name": "Nook - Aloft Bengaluru Cessna Business Park",
+      "rating": 4.35,
+      "cost_for_two": 1800.0,
+      "explanation": "High rating (4.35) and suitable budget (₹1800 for two).",
+      "match_score": 0.735
+    },
+    {
+      "rank": 4,
+      "restaurant_id": "rst_be4c39b9871a",
+      "restaurant_name": "Glassy",
+      "rating": 4.25,
+      "cost_for_two": 1400.0,
+      "explanation": "High rating (4.25) and suitable budget (₹1400 for two).",
+      "match_score": 0.7978
+    },
+    {
+      "rank": 5,
+      "restaurant_id": "rst_fb7e890b1f89",
+      "restaurant_name": "Chullah Chandigarh",
+      "rating": 4.25,
+      "cost_for_two": 800.0,
+      "explanation": "High rating (4.25) and very affordable budget (₹800 for two).",
+      "match_score": 0.643
+    }
+  ]
+}

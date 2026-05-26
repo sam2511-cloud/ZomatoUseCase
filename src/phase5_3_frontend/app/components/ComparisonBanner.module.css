@@ -1,0 +1,15 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, rgba(91,156,245,0.08), rgba(45,212,168,0.06));
+  border: 1px solid rgba(91,156,245,0.15);
+  border-radius: var(--radius-lg);
+}
+.icon { font-size: 1.3rem; }
+.text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
