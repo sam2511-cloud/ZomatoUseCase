@@ -1,15 +1,39 @@
 .banner {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  background: linear-gradient(135deg, rgba(91,156,245,0.08), rgba(45,212,168,0.06));
-  border: 1px solid rgba(91,156,245,0.15);
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 22px;
+  background: var(--peach-banner);
+  border: 1px solid rgba(196, 30, 58, 0.12);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
-.icon { font-size: 1.3rem; }
+
+.iconWrap {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c41e3a, #8b1530);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px rgba(139, 21, 48, 0.2);
+}
+
+.robot {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
 .text {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+  padding-top: 2px;
+}
+
+.highlight {
+  color: var(--text-accent);
+  font-weight: 700;
 }

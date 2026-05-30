@@ -28,20 +28,17 @@ export default function PreferenceForm({ onSubmit, loading }) {
   return (
     <form className={styles.form} onSubmit={handleSubmit} id="preference-form">
       <div className={styles.header}>
-        <div className={styles.logo}>
-          <span className={styles.logoIcon}>🍽️</span>
-          <h1 className={styles.title}>
-            Zomato <span className={styles.highlight}>AI</span>
-          </h1>
-        </div>
+        <h1 className={styles.title}>Your preferences</h1>
         <p className={styles.subtitle}>
-          Tell us what you&apos;re craving. Our AI finds the perfect match.
+          DineWise uses these signals to rank restaurants for you.
         </p>
       </div>
 
       <div className={styles.grid}>
         <div className="form-group">
-          <label className="form-label" htmlFor="location">Location</label>
+          <label className="form-label" htmlFor="location">
+            Location
+          </label>
           <input
             id="location"
             className="form-input"
@@ -54,7 +51,9 @@ export default function PreferenceForm({ onSubmit, loading }) {
         </div>
 
         <div className="form-group">
-          <label className="form-label" htmlFor="cuisine">Cuisine</label>
+          <label className="form-label" htmlFor="cuisine">
+            Cuisine
+          </label>
           <input
             id="cuisine"
             className="form-input"
@@ -98,13 +97,15 @@ export default function PreferenceForm({ onSubmit, loading }) {
             className={styles.slider}
           />
           <div className={styles.sliderLabels}>
-            <span>0</span><span>2.5</span><span>5</span>
+            <span>0</span>
+            <span>2.5</span>
+            <span>5</span>
           </div>
         </div>
 
         <div className={`form-group ${styles.spanFull}`}>
           <label className="form-label" htmlFor="additional_preferences">
-            Additional Preferences
+            Additional preferences
           </label>
           <input
             id="additional_preferences"
@@ -128,7 +129,7 @@ export default function PreferenceForm({ onSubmit, loading }) {
             <span className={styles.spinner} /> Finding restaurants…
           </>
         ) : (
-          "✨ Get Recommendations"
+          "Get recommendations"
         )}
       </button>
     </form>

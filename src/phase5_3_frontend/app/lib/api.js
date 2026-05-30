@@ -1,10 +1,28 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080";
 
+function numOrNull(v) {
+  if (v === "" || v === null || v === undefined) return null;
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function clamp01(n) {
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(1, Math.max(0, n));
+}
+
 /**
  * Call the Phase 5.1 unified gateway POST /recommend endpoint.
  * Returns the UnifiedRecommendationResponse payload.
  */
 export async function fetchRecommendations(preferences) {
+  const minRaw = preferences.min_match_score;
+  const minParsed =
+    typeof minRaw === "string" && minRaw.includes("%")
+      ? parseFloat(minRaw) / 100
+      : parseFloat(minRaw);
+  const min_match_score = clamp01(Number.isFinite(minParsed) ? minParsed : 0);
+
   const res = await fetch(`${API_BASE}/recommend`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -18,10 +36,8 @@ export async function fetchRecommendations(preferences) {
       recommendation_top_k: 5,
       view_mode: preferences.view_mode || "cards",
       filters: {
-        min_match_score: parseFloat(preferences.min_match_score || 0),
-        max_cost_for_two: preferences.max_cost_for_two
-          ? parseFloat(preferences.max_cost_for_two)
-          : null,
+        min_match_score,
+        max_cost_for_two: numOrNull(preferences.max_cost_for_two),
         search_text: preferences.search_text || "",
       },
       include_comparison_summary: true,

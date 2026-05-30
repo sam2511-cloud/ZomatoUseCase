@@ -1,31 +1,36 @@
 "use client";
-
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import PreferenceForm from "./components/PreferenceForm";
 import RecommendationCard from "./components/RecommendationCard";
+import RecommendationList from "./components/RecommendationList";
 import QuickFilters from "./components/QuickFilters";
 import ComparisonBanner from "./components/ComparisonBanner";
+import SiteHeader from "./components/SiteHeader";
+import SiteFooter from "./components/SiteFooter";
 import { EmptyState, ErrorState } from "./components/StateCards";
 import { fetchRecommendations } from "./lib/api";
+import { buildRestaurantImageMap } from "./lib/restaurantImages";
 import styles from "./page.module.css";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState(null);
   const [basePreferences, setBasePreferences] = useState(null);
+  const [viewMode, setViewMode] = useState("cards");
   const [filters, setFilters] = useState({
-    min_match_score: "",
+    min_match_score: "0",
     max_cost_for_two: "",
     search_text: "",
   });
 
-  // Fetch from the Phase 5.1 gateway API
-  const handleFetch = async (preferences, currentFilters = filters) => {
+  const handleFetch = async (preferences, currentFilters = filters, modeOverride) => {
+    const mode = modeOverride ?? viewMode;
     setLoading(true);
     try {
       const mergedPrefs = {
         ...preferences,
         ...currentFilters,
+        view_mode: mode,
       };
       const res = await fetchRecommendations(mergedPrefs);
       setResponse(res);
@@ -34,8 +39,9 @@ export default function Home() {
         view: {
           error_state: {
             title: "Connection Error",
-            message: err.message || "Failed to reach the backend gateway.",
-            action_hint: "Ensure the backend is running on port 8080 or 8888.",
+            message: err.message || "Failed to reach the backend.",
+            action_hint:
+              "Run the API (e.g. py run_phase5_2.py) and ensure NEXT_PUBLIC_API_BASE matches your gateway URL.",
           },
         },
       });
@@ -56,55 +62,130 @@ export default function Home() {
     }
   };
 
+  const handleViewModeChange = (mode) => {
+    if (mode === viewMode) return;
+    setViewMode(mode);
+    if (basePreferences) {
+      handleFetch(basePreferences, filters, mode);
+    }
+  };
+
+  const handleBack = () => {
+    setResponse(null);
+    setBasePreferences(null);
+  };
+
+  const view = response?.view;
+  const effectiveViewMode = view?.view_mode || viewMode;
+  const showCards =
+    effectiveViewMode === "cards" || effectiveViewMode === "table";
+  const imageMap = useMemo(
+    () => buildRestaurantImageMap(view?.items ?? []),
+    [view?.items]
+  );
+
   return (
-    <main className={styles.main}>
-      <div className={styles.container}>
-        {/* Left column: Form */}
-        <section className={styles.sidebar}>
-          <div className={styles.sticky}>
-            <PreferenceForm onSubmit={handleFormSubmit} loading={loading} />
-          </div>
-        </section>
-
-        {/* Right column: Results */}
-        <section className={styles.results}>
-          {!response && !loading && (
-            <div className={styles.welcome}>
-              <h2>Ready when you are.</h2>
-              <p>Submit your preferences to see AI-powered recommendations.</p>
-            </div>
-          )}
-
-          {response && response.view && (
-            <div className={styles.feed}>
-              {/* Controls */}
-              <div className={styles.controls}>
-                <h2 className={styles.headline}>{response.view.headline}</h2>
-                <QuickFilters filters={filters} onChange={handleFilterChange} />
+    <>
+      <SiteHeader showBack={!!response} onBack={handleBack} />
+      <main className={styles.main}>
+        <div className={styles.inner}>
+          {!response && (
+            <section className={styles.hero}>
+              <div className={styles.heroCard}>
+                <PreferenceForm onSubmit={handleFormSubmit} loading={loading} />
               </div>
-
-              {/* Comparison Summary */}
-              {response.view.comparison_summary && (
-                <ComparisonBanner summary={response.view.comparison_summary} />
-              )}
-
-              {/* Error/Empty states */}
-              {response.view.error_state ? (
-                <ErrorState data={response.view.error_state} />
-              ) : response.view.empty_state ? (
-                <EmptyState data={response.view.empty_state} />
-              ) : (
-                /* Recommendation Cards */
-                <div className={styles.grid}>
-                  {response.view.items?.map((item, i) => (
-                    <RecommendationCard key={item.restaurant_id || item.rank} item={item} index={i} />
-                  ))}
+              {loading && (
+                <div className={styles.firstLoadOverlay}>
+                  <div className={styles.spinnerLarge} aria-hidden />
+                  <p className={styles.loadingTitle}>
+                    Finding the best matches for you…
+                  </p>
+                  {basePreferences && (
+                    <p className={styles.loadingSub}>
+                      {basePreferences.location}
+                      {basePreferences.cuisine
+                        ? ` · ${basePreferences.cuisine}`
+                        : ""}
+                      {basePreferences.budget
+                        ? ` · ${basePreferences.budget} budget`
+                        : ""}
+                    </p>
+                  )}
                 </div>
               )}
-            </div>
+            </section>
           )}
-        </section>
-      </div>
-    </main>
+
+          {response && view && (
+            <section
+              className={`${styles.feed} ${loading ? styles.feedLoading : ""}`}
+            >
+              <div className={styles.headRow}>
+                <div className={styles.headText}>
+                  <h1 className={styles.headline}>{view.headline}</h1>
+                  <p className={styles.subhead}>
+                    Curated by DineWise AI based on your preferences
+                  </p>
+                </div>
+                <div
+                  className={styles.viewToggle}
+                  role="group"
+                  aria-label="Result layout"
+                >
+                  <button
+                    type="button"
+                    className={
+                      effectiveViewMode === "cards"
+                        ? styles.toggleActive
+                        : styles.toggleBtn
+                    }
+                    onClick={() => handleViewModeChange("cards")}
+                  >
+                    <span aria-hidden>▦</span> Cards
+                  </button>
+                  <button
+                    type="button"
+                    className={
+                      effectiveViewMode === "list"
+                        ? styles.toggleActive
+                        : styles.toggleBtn
+                    }
+                    onClick={() => handleViewModeChange("list")}
+                  >
+                    <span aria-hidden>☰</span> List
+                  </button>
+                </div>
+              </div>
+
+              {view.comparison_summary && (
+                <ComparisonBanner summary={view.comparison_summary} />
+              )}
+
+              <QuickFilters filters={filters} onChange={handleFilterChange} />
+
+              {view.error_state ? (
+                <ErrorState data={view.error_state} />
+              ) : view.empty_state ? (
+                <EmptyState data={view.empty_state} />
+              ) : showCards ? (
+                <div className={styles.grid}>
+                  {view.items?.map((item, i) => (
+                    <RecommendationCard
+                      key={item.rank}
+                      item={item}
+                      index={i}
+                      imageUrl={imageMap.get(item.rank)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <RecommendationList items={view.items} imageMap={imageMap} />
+              )}
+            </section>
+          )}
+        </div>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

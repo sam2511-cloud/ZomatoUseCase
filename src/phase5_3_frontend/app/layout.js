@@ -1,15 +1,21 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Zomato AI Recommender — Find Your Perfect Restaurant",
+  title: "DineWise — AI Restaurant Recommendations",
   description:
-    "AI-powered restaurant recommendation engine. Get personalized dining suggestions based on your cuisine, budget, and location preferences.",
+    "DineWise finds personalized dining picks from your cuisine, budget, and location preferences.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="app-root">
+        <div className="page-bg" aria-hidden="true">
+          <div className="page-bg__image" />
+          <div className="page-bg__wash" />
+        </div>
+        {children}
+      </body>
     </html>
   );
 }

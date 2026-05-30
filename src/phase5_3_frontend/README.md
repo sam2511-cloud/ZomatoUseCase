@@ -1,5 +1,7 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+**Branding:** Zomato AI (demo UI). A design reference screenshot is in `public/ui-reference.png` (copy of `screens/screen.png` at repo root).
+
 ## Getting Started
 
 First, run the development server:

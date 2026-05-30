@@ -1,60 +1,87 @@
 "use client";
+import { restaurantImageSrc } from "../lib/restaurantImages";
 import styles from "./RecommendationCard.module.css";
 
-function StarRating({ rating }) {
-  const full = Math.floor(rating);
-  const half = rating - full >= 0.5;
-  const empty = 5 - full - (half ? 1 : 0);
-  return (
-    <span className={styles.stars} aria-label={`${rating} out of 5 stars`}>
-      {"★".repeat(full)}
-      {half && "½"}
-      {"☆".repeat(empty)}
-    </span>
-  );
-}
-
-function ScoreBadge({ score }) {
+function MatchBadge({ score }) {
   const pct = Math.round(score * 100);
-  const color = pct >= 75 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--text-muted)";
+  return <span className={styles.matchBadge}>{pct}% Match</span>;
+}
+
+function RatingBadge({ rating }) {
   return (
-    <span className={styles.badge} style={{ "--badge-color": color }}>
-      {pct}% match
+    <span className={styles.ratingBadge}>
+      <span className={styles.star} aria-hidden>
+        ★
+      </span>
+      <span className={styles.ratingNum}>{rating.toFixed(1)}</span>
     </span>
   );
 }
 
-export default function RecommendationCard({ item, index }) {
+export default function RecommendationCard({ item, index, imageUrl }) {
+  const src =
+    imageUrl ||
+    restaurantImageSrc(
+      item.title,
+      item.subtitle,
+      item.explanation,
+      item.rank ?? index
+    );
+
   return (
     <article
-      className={`glass-card ${styles.card} animate-fade-up`}
-      style={{ animationDelay: `${index * 0.08}s` }}
+      className={`${styles.card} animate-fade-up`}
+      style={{ animationDelay: `${index * 0.06}s` }}
       id={`rec-card-${item.rank}`}
     >
-      <div className={styles.rankBadge}>#{item.rank}</div>
+      <div className={styles.imageWrap}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className={styles.image}
+          src={src}
+          alt={`${item.title} restaurant`}
+          loading="lazy"
+          width={520}
+          height={300}
+        />
+        <MatchBadge score={item.match_score} />
+        <RatingBadge rating={item.rating} />
+      </div>
 
       <div className={styles.body}>
-        <div className={styles.top}>
+        <div className={styles.titleRow}>
           <h3 className={styles.title}>{item.title}</h3>
-          <ScoreBadge score={item.match_score} />
+          <button
+            type="button"
+            className={styles.saveBtn}
+            aria-label={`Save ${item.title}`}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
         </div>
-
-        <p className={styles.subtitle}>{item.subtitle}</p>
-
-        <div className={styles.meta}>
-          <span className={styles.metaItem}>
-            <StarRating rating={item.rating} />
-            <span>{item.rating.toFixed(1)}</span>
+        <p className={styles.subline}>
+          <span>{item.subtitle}</span>
+          <span className={styles.dot}> · </span>
+          <span className={styles.price}>
+            ₹{item.estimated_cost_for_two.toLocaleString("en-IN")} for two
           </span>
-          <span className={styles.metaItem}>
-            💰 ₹{item.estimated_cost_for_two.toLocaleString()} for two
-          </span>
-        </div>
+        </p>
 
-        <div className={styles.explanation}>
-          <span className={styles.explLabel}>Why this pick?</span>
-          <p>{item.explanation}</p>
-        </div>
+        <blockquote className={styles.quote}>{item.explanation}</blockquote>
+
+        <button type="button" className={styles.cta}>
+          View Details
+        </button>
       </div>
     </article>
   );

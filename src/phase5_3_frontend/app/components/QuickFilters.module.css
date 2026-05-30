@@ -1,23 +1,64 @@
 .bar {
-  display: flex;
-  gap: 12px;
-  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  padding: 18px 20px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  flex-wrap: wrap;
-  align-items: flex-end;
+  box-shadow: var(--shadow-sm);
 }
-.item { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
-.searchItem { flex: 1; }
+
+@media (min-width: 900px) {
+  .bar {
+    grid-template-columns: minmax(160px, 200px) minmax(140px, 180px) 1fr;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.searchItem {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .searchItem {
+    grid-column: auto;
+  }
+}
+
 .label {
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
+
 .input {
-  padding: 8px 12px !important;
-  font-size: 0.85rem !important;
+  padding: 10px 12px !important;
+  font-size: 0.88rem !important;
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85rem;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 36px !important;
 }
