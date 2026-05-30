@@ -210,6 +210,9 @@ Deploy in this order to avoid a broken frontend pointing at a missing API:
 | `src/runtime_paths.py` | Resolves `data/processed/` from repo root on Render |
 | `src/phase5_2_api_surface/cors.py` | CORS for Vercel browser requests |
 | `src/phase5_2_api_surface/api.py` | Unified API + `/health` + `/` |
+| `src/phase5_3_frontend/vercel.json` | Vercel project config (Next.js, build commands) |
+| `src/phase5_3_frontend/.env.example` | Template for `NEXT_PUBLIC_API_BASE` |
+| `src/phase5_3_frontend/app/lib/apiConfig.js` | API base URL helper |
 | `src/phase5_3_frontend/app/lib/api.js` | Frontend → `POST ${API_BASE}/recommend` |
 | `data/processed/restaurants_cleaned.csv` | Restaurant data (bundled with backend) |
 

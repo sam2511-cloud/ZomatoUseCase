@@ -42,11 +42,24 @@ npm start
 
 ## Deploy on Vercel
 
+1. **New Project** → import the GitHub repo.
+2. Set **Root directory** to `src/phase5_3_frontend`.
+3. Framework preset: **Next.js** (see `vercel.json`).
+4. Add environment variable (Production, Preview, Development):
+
+   ```env
+   NEXT_PUBLIC_API_BASE=https://<your-render-app>.onrender.com/gateway
+   ```
+
+5. Deploy. Redeploy after changing `NEXT_PUBLIC_*` variables (they are baked in at build time).
+
 | Setting | Value |
 |---------|--------|
 | Root directory | `src/phase5_3_frontend` |
-| Framework | Next.js |
-| Env var | `NEXT_PUBLIC_API_BASE=https://<render-host>/gateway` |
+| Build | `npm run build` (default) |
+| Env var | `NEXT_PUBLIC_API_BASE` |
+
+Copy `.env.example` to `.env.local` for local dev.
 
 Full guide: [docs/deployment-plan.md](../../docs/deployment-plan.md)
 

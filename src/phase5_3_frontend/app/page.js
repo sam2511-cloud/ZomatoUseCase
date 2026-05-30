@@ -8,7 +8,7 @@ import ComparisonBanner from "./components/ComparisonBanner";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import { EmptyState, ErrorState } from "./components/StateCards";
-import { fetchRecommendations } from "./lib/api";
+import { fetchRecommendations, formatApiError, getApiErrorHint } from "./lib/api";
 import { buildRestaurantImageMap } from "./lib/restaurantImages";
 import styles from "./page.module.css";
 
@@ -39,9 +39,8 @@ export default function Home() {
         view: {
           error_state: {
             title: "Connection Error",
-            message: err.message || "Failed to reach the backend.",
-            action_hint:
-              "Run the API (e.g. py run_phase5_2.py) and ensure NEXT_PUBLIC_API_BASE matches your gateway URL.",
+            message: formatApiError(err),
+            action_hint: getApiErrorHint(err),
           },
         },
       });
@@ -101,6 +100,10 @@ export default function Home() {
                     <div className={styles.spinnerLarge} aria-hidden />
                     <p className={styles.loadingTitle}>
                       Finding the best matches for you…
+                    </p>
+                    <p className={styles.loadingSub}>
+                      First request after idle may take up to a minute while the
+                      API wakes up.
                     </p>
                     {basePreferences && (
                       <p className={styles.loadingSub}>
