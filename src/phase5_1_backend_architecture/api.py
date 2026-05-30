@@ -9,6 +9,8 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from phase5_2_api_surface.cors import cors_allow_credentials, cors_allow_origins
+
 from .schemas import GatewayHealthResponse, UnifiedRecommendationRequest, UnifiedRecommendationResponse
 from .service import PipelineOrchestrator
 
@@ -22,11 +24,10 @@ app = FastAPI(
     ),
 )
 
-# Allow frontend clients on any origin during development.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=cors_allow_origins(),
+    allow_credentials=cors_allow_credentials(),
     allow_methods=["*"],
     allow_headers=["*"],
 )

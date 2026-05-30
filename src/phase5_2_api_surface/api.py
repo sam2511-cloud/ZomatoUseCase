@@ -15,6 +15,7 @@ from phase4_llm_recommendation.api import app as phase4_app
 from phase5_presentation_experience.api import app as phase5_app
 from phase5_1_backend_architecture.api import app as phase5_1_app
 
+from .cors import cors_allow_credentials, cors_allow_origins
 from .registry import get_api_registry, get_api_surface_health
 from .schemas import APIRegistry, APISurfaceHealth
 
@@ -29,8 +30,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=cors_allow_origins(),
+    allow_credentials=cors_allow_credentials(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -44,6 +45,12 @@ app.mount("/gateway", phase5_1_app)
 
 
 # ── Root-level endpoints ──────────────────────────────────────────────
+
+@app.get("/")
+def root() -> dict[str, str]:
+    """Lightweight root probe for Render and uptime checks."""
+    return {"status": "ok", "service": "zomato-api"}
+
 
 @app.get("/health", response_model=APISurfaceHealth)
 def health() -> APISurfaceHealth:

@@ -25,6 +25,8 @@ from phase5_presentation_experience.schemas import (
 )
 from phase5_presentation_experience.service import PresentationService
 
+from runtime_paths import processed_csv_path
+
 from .schemas import (
     PipelineStageStatus,
     UnifiedRecommendationRequest,
@@ -32,7 +34,7 @@ from .schemas import (
 )
 
 
-DEFAULT_PROCESSED_CSV = Path("data/processed/restaurants_cleaned.csv")
+DEFAULT_PROCESSED_CSV = processed_csv_path()
 
 
 class PipelineOrchestrator:

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from fastapi import FastAPI
+
+from runtime_paths import processed_csv_path
 
 from .retrieval import CandidateRetrievalEngine
 from .schemas import (
@@ -18,7 +18,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
-DEFAULT_PROCESSED_PATH = Path("data/processed/restaurants_cleaned.csv")
+DEFAULT_PROCESSED_PATH = processed_csv_path()
 
 
 @app.get("/health")

@@ -1,9 +1,6 @@
 pandas
-datasets
 fastapi
-uvicorn
+uvicorn[standard]
 groq
 python-dotenv
-streamlit
-requests
 pydantic

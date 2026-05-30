@@ -65,7 +65,7 @@ This document defines a phase-wise architecture for implementing the Zomato-insp
 
 ## Extended Architecture (Phases 6–12)
 
-After the core pipeline (Phases 1–5), the system is documented across implementation-focused phases for backend modules, APIs, frontend contract, deployment, Streamlit hosting, and end-to-end flow.
+After the core pipeline (Phases 1–5), the system is documented across implementation-focused phases for backend modules, APIs, frontend contract, deployment, and end-to-end flow.
 
 ## Phase 6: Backend Architecture
 **Goal:** Modularize the implemented system by phase under `src/`.
@@ -120,10 +120,18 @@ Health endpoints are available for each phase service.
 **Input:** HTTP requests per pipeline stage  
 **Output:** Phase-scoped REST endpoints and health checks
 
-## Phase 8: Frontend Architecture (Current/Expected)
+## Phase 8: Frontend Architecture (Next.js — implemented)
 **Goal:** Render Phase 5 output with a stable UI contract.
 
+**Implementation:** Next.js 16 App Router in `src/phase5_3_frontend/` (`app/page.js`, React components, CSS modules). This is the **primary frontend** for the product.
+
 **UI design prompt (Google Stitch + Next.js):** `docs/google-stitch-ui-prompt.md`
+
+**Run locally:**
+```bash
+cd src/phase5_3_frontend && npm install && npm run dev
+```
+Set `NEXT_PUBLIC_API_BASE=http://localhost:8888/gateway` in `.env.local`.
 
 **Core components:**
 - Primary rendering contract: Phase 5 `RecommendationView`
@@ -144,85 +152,31 @@ Health endpoints are available for each phase service.
 **Input:** `RecommendationView` from Phase 5  
 **Output:** User-facing recommendation experience
 
-## Phase 9: Recommended Deployment Topology
-**Goal:** Define how batch data jobs, APIs, frontend, and secrets run in production.
+## Phase 9: Production Deployment (Render + Vercel)
+**Goal:** Run the split topology in production — FastAPI on Render, Next.js on Vercel.
 
-**Core components:**
+**Implementation guide:** `docs/deployment-plan.md`
 
-- **Data job layer**
-  - Run Phase 1 as batch/offline refresh job
-- **Application API layer**
-  - Deploy Phase 2 to Phase 5 as API services (or unify behind one gateway)
-- **Frontend layer**
-  - Web client consumes final rendered payload from Phase 5
-- **Config/Secrets**
-  - Groq credentials via environment variables (`GROQ_API_KEY`, `GROQ_MODEL`)
-
-**Input:** Service boundaries from Phases 6–8  
-**Output:** Deployment layout for data, API, frontend, and config layers
-
-## Phase 10: Streamlit Deployment Layer
-**Goal:** Ship a lightweight, free-hosted deployment of the recommendation system using Streamlit.
-
-**Why Streamlit:** Provides a Python-native UI with minimal frontend code, making it suitable for demos, internal tools, and quick production deployment on [Streamlit Community Cloud](https://streamlit.io/cloud) (free tier).
-
-**Core components:**
-
-- **Streamlit app entry point** (`streamlit_app.py` or `app/streamlit_app.py`)
-  - Preference form (location, budget, cuisine, minimum rating, additional preferences)
-  - Submit action that invokes the unified gateway or in-process pipeline (Phases 2–5)
-  - Results section with recommendation cards, match scores, ratings, and explanations
-  - Optional quick filters (match score, max cost, search text)
-  - Loading spinner and error/empty-state messages
-
-- **Pipeline integration (choose one)**
-  - **In-process (recommended for Streamlit Cloud):** Import `phase5_1_backend_architecture.service` and call `UnifiedRecommendationService.recommend()` directly from the Streamlit script — no separate API server required
-  - **Remote API:** Call the Phase 5.2 gateway (`POST /gateway/recommend`) via `requests` if the FastAPI backend is deployed separately (e.g. on Render)
-
-- **Data and dependencies**
-  - Bundle `data/processed/restaurants_cleaned.csv` in the repo (raw dataset remains gitignored)
-  - Extend `requirements.txt` with `streamlit` (and `requests` if using remote API mode)
-  - Set `PYTHONPATH=src` so phase modules resolve correctly
-
-- **Streamlit Community Cloud configuration**
-  - Connect GitHub repo: `sam2511-cloud/ZomatoUseCase`
-  - Main file path: `streamlit_app.py`
-  - Python version: 3.10+
-  - Secrets (Settings → Secrets, TOML format):
-    ```toml
-    GROQ_API_KEY = "your-key"
-    GROQ_MODEL = "llama-3.1-8b-instant"
-    PHASE4_LLM_MODE = "groq"
-    ```
-  - Optional: `API_BASE_URL` if frontend calls a remote FastAPI gateway instead of in-process pipeline
-
-- **UI layout (Streamlit primitives)**
-  - `st.set_page_config(page_title="DineWise", layout="wide")`
-  - Sidebar: preference inputs and "Get recommendations" button
-  - Main area: headline, comparison summary, filter controls, result cards in columns
-  - `st.image()` for food thumbnails; `st.metric()` for match score and rating
-
-- **Caching**
-  - `@st.cache_data` on processed dataset load (Phase 3 retrieval reads CSV once per session)
-  - `@st.cache_resource` on service singleton (`UnifiedRecommendationService`) to avoid re-initializing pipeline objects on every rerun
-
-**Deployment topology (Streamlit path):**
+**Topology:**
 
 ```text
-GitHub repo
-  └── Streamlit Community Cloud (free)
-        ├── streamlit_app.py          # UI + pipeline orchestration
-        ├── src/                      # Phases 2–5 modules
-        ├── data/processed/           # restaurants_cleaned.csv
-        └── secrets: GROQ_API_KEY, GROQ_MODEL
+Vercel (Next.js)  →  POST /gateway/recommend  →  Render (FastAPI + CSV + Groq)
 ```
 
-**Input:** Phases 1–5 implementations + Groq credentials  
-**Output:** Public Streamlit URL serving the full recommendation flow without a separate Next.js or FastAPI host
+**Backend (Render):**
+- Start command: `python run_phase5_2.py` (reads `PORT` from Render)
+- Optional Blueprint: `render.yaml`
+- Secrets: `GROQ_API_KEY`, `GROQ_MODEL`, `PHASE4_LLM_MODE`
+- Data: `data/processed/restaurants_cleaned.csv` bundled in repo
 
-**Relationship to Phase 9:** Phase 9 describes the split topology (Next.js + FastAPI). Phase 10 is an alternative, single-app deployment path ideal for demos and free hosting when a dedicated frontend/backend split is not required.
+**Frontend (Vercel):**
+- Root directory: `src/phase5_3_frontend`
+- Env: `NEXT_PUBLIC_API_BASE=https://<render-host>/gateway`
 
-## Phase 11: Unified Request Flow (Backend + Frontend)
+**Input:** Service boundaries from Phases 6–8  
+**Output:** Public URLs for API and web UI
+
+## Phase 10: Unified Request Flow (Backend + Frontend)
 **Goal:** Describe the full request path from user input to rendered results.
 
 **Core components:**
@@ -237,7 +191,7 @@ GitHub repo
 **Input:** User preferences from frontend form  
 **Output:** Rendered recommendation view with optional filter refinements
 
-## Phase 12: Monitoring, Evaluation, and Iteration
+## Phase 11: Monitoring, Evaluation, and Iteration
 **Goal:** Improve quality and reliability over time.
 
 **Core components:**
