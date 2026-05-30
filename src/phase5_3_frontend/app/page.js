@@ -87,32 +87,35 @@ export default function Home() {
   return (
     <>
       <SiteHeader showBack={!!response} onBack={handleBack} />
-      <main className={styles.main}>
-        <div className={styles.inner}>
+      <main className={response ? styles.main : styles.homeMain}>
+        <div className={response ? styles.inner : styles.homeInner}>
           {!response && (
-            <section className={styles.hero}>
-              <div className={styles.heroCard}>
-                <PreferenceForm onSubmit={handleFormSubmit} loading={loading} />
-              </div>
-              {loading && (
-                <div className={styles.firstLoadOverlay}>
-                  <div className={styles.spinnerLarge} aria-hidden />
-                  <p className={styles.loadingTitle}>
-                    Finding the best matches for you…
-                  </p>
-                  {basePreferences && (
-                    <p className={styles.loadingSub}>
-                      {basePreferences.location}
-                      {basePreferences.cuisine
-                        ? ` · ${basePreferences.cuisine}`
-                        : ""}
-                      {basePreferences.budget
-                        ? ` · ${basePreferences.budget} budget`
-                        : ""}
-                    </p>
-                  )}
+            <section className={styles.homeHero}>
+              <div className={styles.homeHeroBg} aria-hidden />
+              <div className={styles.hero}>
+                <div className={styles.heroCard}>
+                  <PreferenceForm onSubmit={handleFormSubmit} loading={loading} />
                 </div>
-              )}
+                {loading && (
+                  <div className={styles.firstLoadOverlay}>
+                    <div className={styles.spinnerLarge} aria-hidden />
+                    <p className={styles.loadingTitle}>
+                      Finding the best matches for you…
+                    </p>
+                    {basePreferences && (
+                      <p className={styles.loadingSub}>
+                        {basePreferences.location}
+                        {basePreferences.cuisine
+                          ? ` · ${basePreferences.cuisine}`
+                          : ""}
+                        {basePreferences.budget
+                          ? ` · ${basePreferences.budget} budget`
+                          : ""}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </section>
           )}
 

@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
+import {
+  ADDITIONAL_PREFERENCE_OPTIONS,
+  BUDGET_OPTIONS,
+  CUISINE_OPTIONS,
+  LOCATION_OPTIONS,
+} from "../lib/formOptions";
 import styles from "./PreferenceForm.module.css";
-
-const BUDGET_OPTIONS = [
-  { value: "low", label: "Budget Friendly", hint: "₹0 – ₹700" },
-  { value: "medium", label: "Mid Range", hint: "₹700 – ₹1,800" },
-  { value: "high", label: "Fine Dining", hint: "₹1,800+" },
-];
 
 export default function PreferenceForm({ onSubmit, loading }) {
   const [form, setForm] = useState({
@@ -25,6 +25,8 @@ export default function PreferenceForm({ onSubmit, loading }) {
     onSubmit(form);
   };
 
+  const isValid = form.location && form.cuisine && form.budget;
+
   return (
     <form className={styles.form} onSubmit={handleSubmit} id="preference-form">
       <div className={styles.header}>
@@ -39,47 +41,63 @@ export default function PreferenceForm({ onSubmit, loading }) {
           <label className="form-label" htmlFor="location">
             Location
           </label>
-          <input
+          <select
             id="location"
-            className="form-input"
-            placeholder="e.g. Bangalore, Mumbai, Delhi"
+            className="form-select"
             value={form.location}
             onChange={update("location")}
             required
-            minLength={2}
-          />
+          >
+            <option value="" disabled>
+              Select location
+            </option>
+            {LOCATION_OPTIONS.map((loc) => (
+              <option key={loc} value={loc}>
+                {loc}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="form-group">
           <label className="form-label" htmlFor="cuisine">
             Cuisine
           </label>
-          <input
+          <select
             id="cuisine"
-            className="form-input"
-            placeholder="e.g. Italian, North Indian, Chinese"
+            className="form-select"
             value={form.cuisine}
             onChange={update("cuisine")}
             required
-            minLength={2}
-          />
+          >
+            <option value="" disabled>
+              Select cuisine
+            </option>
+            {CUISINE_OPTIONS.map((cuisine) => (
+              <option key={cuisine} value={cuisine}>
+                {cuisine}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="form-group">
-          <label className="form-label">Budget</label>
-          <div className={styles.budgetGroup}>
+          <label className="form-label" htmlFor="budget">
+            Budget
+          </label>
+          <select
+            id="budget"
+            className="form-select"
+            value={form.budget}
+            onChange={update("budget")}
+            required
+          >
             {BUDGET_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                className={`${styles.budgetBtn} ${form.budget === opt.value ? styles.budgetActive : ""}`}
-                onClick={() => setForm((p) => ({ ...p, budget: opt.value }))}
-              >
-                <span className={styles.budgetLabel}>{opt.label}</span>
-                <span className={styles.budgetHint}>{opt.hint}</span>
-              </button>
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
 
         <div className="form-group">
@@ -107,20 +125,25 @@ export default function PreferenceForm({ onSubmit, loading }) {
           <label className="form-label" htmlFor="additional_preferences">
             Additional preferences
           </label>
-          <input
+          <select
             id="additional_preferences"
-            className="form-input"
-            placeholder="e.g. rooftop, live music, pet friendly"
+            className="form-select"
             value={form.additional_preferences}
             onChange={update("additional_preferences")}
-          />
+          >
+            {ADDITIONAL_PREFERENCE_OPTIONS.map((opt) => (
+              <option key={opt.label} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
       <button
         type="submit"
         className="btn btn-primary"
-        disabled={loading || !form.location || !form.cuisine}
+        disabled={loading || !isValid}
         id="submit-btn"
         style={{ width: "100%", marginTop: 8 }}
       >
